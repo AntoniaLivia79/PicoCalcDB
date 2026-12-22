@@ -67,6 +67,7 @@ SUITES = {
                 lambda: shutil.rmtree('/tmp/dbl', ignore_errors=True), 300),
     'almanac': (STRICT, ['dblib_min.bas', almanac_for_test, 'test_almanac.bas'], prep_almanac, 400),
     'depth':   None,                            # call-depth budgets (tools/check_depth.py)
+    'docs':    None,                            # guides match the source (tools/sync_docs.py)
     'adventure': (STRICT, ['dblib_min.bas', 'adv_model.bas', 'adv_view.bas', 'adv_ctrl.bas',
                            'test_adventure.bas'], prep_adventure, 400),
 }
@@ -102,13 +103,15 @@ def run_program(path, timeout):
 
 
 def run_suite(name):
-    if name == 'depth':                     # static check, no interpreter needed
+    if name in ('depth', 'docs'):           # static checks, no interpreter needed
         t0 = time.time()
-        r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'check_depth.py')],
+        tool, args = {'depth': ('check_depth.py', []), 'docs': ('sync_docs.py', ['--check'])}[name]
+        r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', tool)] + args,
                            capture_output=True, text=True)
         print(f"{name:9} {'PASS' if r.returncode == 0 else 'FAIL'}  {time.time() - t0:5.0f}s")
         if r.returncode:
-            print('\n'.join('    ' + l for l in r.stdout.split('\n') if 'OVER' in l or 'MISSING' in l))
+            print('\n'.join('    ' + l for l in r.stdout.split('\n')
+                            if 'OVER' in l or 'MISSING' in l or 'ERROR' in l or 'out of date' in l))
         return r.returncode == 0
     opts, parts, prep, timeout = SUITES[name]
     if prep:
@@ -133,7 +136,7 @@ def run_suite(name):
 def main(args):
     if '--list' in args:
         print('\n'.join(SUITES)); return 0
-    if not os.path.exists(MMBASIC) and [n for n in (args or SUITES) if n != 'depth']:
+    if not os.path.exists(MMBASIC) and [n for n in (args or SUITES) if n not in ('depth', 'docs')]:
         print(f'MMB4L not found at {MMBASIC} (set MMBASIC to the interpreter path)')
         return 2
     names = args or list(SUITES)

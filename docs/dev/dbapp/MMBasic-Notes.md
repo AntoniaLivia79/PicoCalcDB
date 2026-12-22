@@ -40,13 +40,15 @@ PicoMite MMBasic behaves differently from other BASICs in ways that shaped this 
 
 This is the limit that matters most for code structure.
 
-PicoMite runs a BASIC program on the processor's own stack, and every SUB or FUNCTION call that is still active uses part of it, roughly a kilobyte. The firmware checks the stack on each call (`TestStackOverflow` in `Memory.c`) and stops the program when it would run into the heap:
+PicoMite runs a BASIC program on the processor's own stack, and every SUB or FUNCTION call that is still active uses part of it, a kilobyte or more. The stack grows down towards the heap. The firmware checks it on each call (`TestStackOverflow` in `Memory.c`) and stops the program when the two would meet:
 
 ```
-Error: Stack overflow, expression too complex at depth 16
+Error: Stack overflow, expression too complex at depth 16, stack 2007E5F0, heap 2007E778
 ```
 
-*Depth* is the number of routines active at that moment: the main program calls `A`, which calls `B`, and so on. On a PicoCalc with a Pico 2, the explorer's earlier code stopped at depth 16, during a query. An RP2040 Pico has less RAM for the stack, so its limit is likely lower. MMB4L on a PC has a large stack and never reports this, so passing tests on a PC prove nothing about depth.
+*Depth* is the number of routines active at that moment: the main program calls `A`, which calls `B`, and so on. On a PicoCalc with a Pico 2 (RP2350), the text adventure's earlier code stopped at depth 16 on the command `inventory`, during a query. Recent firmware compares the stack with the current end of the heap, so a program that uses more memory (large arrays, many strings) gets less depth. An RP2040 Pico has less RAM, so its limit is likely lower.
+
+`MM.INFO(STACK)` returns the current stack pointer, an address. Printing it at the deepest point of a program and comparing it with the heap address of an overflow message shows how many bytes are left. MMB4L on a PC has a large stack and never reports this, so passing tests on a PC prove nothing about depth.
 
 The code is written to keep the deepest possible chain of calls short:
 

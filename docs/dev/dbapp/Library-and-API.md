@@ -138,6 +138,10 @@ The renaming is per routine and whole-identifier only: text inside strings, nume
 
 Generated from the routines and comments in `dbapi.bas`, grouped as in the source. Internal helpers (`DbOk%`, `DbNth%`) are included for completeness.
 
+### Errors and results
+
+| Routine | Description |
+|---|---|
 | `DbErr$()` | Reason the last call failed, or "" after a success |
 | `DbOk%(ok%, e$)` | Internal: record the outcome of a call (ok% 1/0, error text) |
 

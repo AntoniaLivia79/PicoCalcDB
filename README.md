@@ -63,7 +63,8 @@ examples/             three example programs using the library
 docs/user/            user guides
 docs/dev/             developer guides (wikis)
 tests/                automated tests, run on a PC with MMB4L
-tools/                build.py, run_tests.py, make_help.py
+tools/                build.py, run_tests.py, check_depth.py, sync_docs.py, make_help.py
+CLAUDE.md             guide for resuming development (setup, rules, status)
 ```
 
 ## Documentation
@@ -92,8 +93,8 @@ python3 tools/run_tests.py            # all suites
 python3 tools/run_tests.py api gui    # selected suites
 ```
 
-`tools/make_help.py` regenerates the explorer's help topics.
+`tools/make_help.py` regenerates the explorer's help topics, and `tools/sync_docs.py` refreshes the source code quoted in the developer guides. [CLAUDE.md](CLAUDE.md) is the guide for resuming development, including how to set up MMB4L and the PicoMite rules the code follows.
 
 ## Status
 
-The code has been developed and tested on a PC with MMB4L, and its use of PicoMite-specific features was checked against the PicoMite firmware source. It has not yet been run on a real PicoCalc: speed on the SD card, memory use on an RP2040 Pico, and the screen colours still need confirming on the device.
+The code has been developed and tested on a PC with MMB4L, and its use of PicoMite-specific features was checked against the PicoMite firmware source. First use on a PicoCalc (RP2350) found a stack overflow in deep call chains; the fix (an iterative query parser and shorter call chains, guarded by `tools/check_depth.py`) is awaiting confirmation on the device. Speed on the SD card, memory use and the screen colours also still need confirming there.
